@@ -1,0 +1,15 @@
+<Window x:Class="NanaZip.ModernWpf.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:NanaZip.ModernWpf.Views"
+        Title="NanaZip Modern"
+        Width="1360"
+        Height="840"
+        MinWidth="980"
+        MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Brush.Frame}"
+        Foreground="{DynamicResource Brush.TextPrimary}"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <views:MainShellView x:Name="ShellView" />
+</Window>

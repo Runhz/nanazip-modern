@@ -1,0 +1,43 @@
+<Window x:Class="NanaZip.ModernWpf.Views.AboutDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="关于 NanaZip Modern"
+        Width="500"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource Brush.Frame}"
+        Foreground="{DynamicResource Brush.TextPrimary}"
+        FontFamily="Microsoft YaHei UI, Segoe UI">
+    <Border Margin="18" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="8" Padding="20">
+        <StackPanel>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,12">
+                <Border Width="38" Height="38" CornerRadius="8" Background="#18181B" BorderBrush="#3F4252" BorderThickness="1" Margin="0,0,12,0">
+                    <Grid>
+                        <Border Height="6" Margin="7,7,7,0" VerticalAlignment="Top" CornerRadius="2" Background="#5E6AD2" />
+                        <Border Margin="7,16,7,7" BorderBrush="#F4F4F5" BorderThickness="1.8" CornerRadius="2" />
+                    </Grid>
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="NanaZip Modern (WPF Edition)" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock Text="基于 NanaZip 7.0 Core 原生归档引擎 · Style B 原创界面" FontSize="12" Foreground="{DynamicResource Brush.TextMuted}" Margin="0,2,0,0" />
+                </StackPanel>
+            </StackPanel>
+
+            <TextBlock Text="核心归档编解码器直接编译自 M2-Team/NanaZip（MIT / 7-Zip GNU LGPL + unRAR restriction），界面使用全新独立开发的 .NET 8 WPF 极简工作台；所有程序图标与矢量图形均遵循 CC BY-ND 4.0 协议重新原创绘制，未使用官方商标及图标素材。"
+                       FontSize="12.5"
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource Brush.TextMuted}"
+                       Margin="0,0,0,16" />
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                <Button Style="{StaticResource StyleB.Button.Secondary}" Content="查看 License.md" Click="OpenLicense_Click" Margin="0,0,8,0" />
+                <Button Style="{StaticResource StyleB.Button.Secondary}" Content="查看 ReadMe.md" Click="OpenReadMe_Click" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource StyleB.Button.Primary}" Content="关闭" IsDefault="True" IsCancel="True" MinWidth="84" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.18362.0</TargetFramework>
+    <AssemblyName>NanaZipModern</AssemblyName>
+    <RootNamespace>NanaZip.ModernWpf</RootNamespace>
+    <Product>NanaZip Modern</Product>
+    <AssemblyTitle>Modern archive file manager built on the NanaZip core engine</AssemblyTitle>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <OutputPath>..\Output\Modern\$(Configuration)\x64\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <ApplicationIcon>Resources\app_original.ico</ApplicationIcon>
+    <NoWarn>CA1416;CA1031</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Resources\app_original.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\License.md">
+      <Link>License.md</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Visible>False</Visible>
+    </Content>
+    <Content Include="..\ReadMe.md">
+      <Link>ReadMe.md</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Visible>False</Visible>
+    </Content>
+  </ItemGroup>
+
+  <Target Name="CopyNativeEngine" AfterTargets="Build">
+    <PropertyGroup>
+      <_NativeBinDir>..\Output\Binaries\Release\x64\</_NativeBinDir>
+    </PropertyGroup>
+    <ItemGroup Condition="Exists('$(_NativeBinDir)')">
+      <_NativeEngineFiles Include="$(_NativeBinDir)NanaZip.Universal.Console.exe;$(_NativeBinDir)NanaZip.Core.dll;$(_NativeBinDir)NanaZip.Codecs.dll;$(_NativeBinDir)NanaZip.ZS.Codecs.dll;$(_NativeBinDir)K7Base.dll;$(_NativeBinDir)NanaZip.Core.Console.sfx;$(_NativeBinDir)NanaZip.Core.Windows.sfx" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_NativeEngineFiles)" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" Condition="Exists('$(_NativeBinDir)NanaZip.Universal.Console.exe')" />
+  </Target>
+</Project>

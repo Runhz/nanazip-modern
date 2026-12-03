@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net8.0-windows10.0.18362.0</TargetFramework>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <PlatformTarget>x64</PlatformTarget>
+    <OutputPath>..\Output\ModernTests\$(Configuration)\x64\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <NoWarn>CA1707;CA1861;CA1416</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NanaZip.ModernWpf\NanaZip.ModernWpf.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.9.0" />
+    <PackageReference Include="MSTest.TestAdapter" Version="4.4.0" />
+    <PackageReference Include="MSTest.TestFramework" Version="4.4.0" />
+  </ItemGroup>
+
+  <Target Name="CopyNativeEngineForTests" AfterTargets="Build">
+    <PropertyGroup>
+      <_NativeBinDir>..\Output\Binaries\Release\x64\</_NativeBinDir>
+    </PropertyGroup>
+    <ItemGroup Condition="Exists('$(_NativeBinDir)')">
+      <_NativeEngineFiles Include="$(_NativeBinDir)NanaZip.Universal.Console.exe;$(_NativeBinDir)NanaZip.Core.dll;$(_NativeBinDir)NanaZip.Codecs.dll;$(_NativeBinDir)NanaZip.ZS.Codecs.dll;$(_NativeBinDir)K7Base.dll;$(_NativeBinDir)NanaZip.Core.Console.sfx;$(_NativeBinDir)NanaZip.Core.Windows.sfx" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_NativeEngineFiles)" DestinationFolder="$(OutputPath)" SkipUnchangedFiles="true" Condition="Exists('$(_NativeBinDir)NanaZip.Universal.Console.exe')" />
+  </Target>
+</Project>

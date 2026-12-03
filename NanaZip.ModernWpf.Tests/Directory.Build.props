@@ -1,0 +1,3 @@
+<Project>
+  <!-- Isolate .NET 8 WPF test project from upstream C++ Mile.Project.Configurations Directory.Build.props -->
+</Project>
