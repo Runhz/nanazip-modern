@@ -1,0 +1,212 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project 
+  DefaultTargets="RefreshVersion;Restore;Build;Packaging"
+  xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="NanaZip.Project\NanaZip.Project.props" />
+  <UsingTask
+    TaskName="NanaZip.Build.Tasks.RefreshAppxManifestResourceIdentifies"
+    AssemblyFile="$(MSBuildThisFileDirectory)NanaZip.Project\NanaZip.Build.Tasks.dll" />
+  <UsingTask
+    TaskName="NanaZip.Build.Tasks.RefreshAppxManifestVersion"
+    AssemblyFile="$(MSBuildThisFileDirectory)NanaZip.Project\NanaZip.Build.Tasks.dll" />
+  <UsingTask
+    TaskName="NanaZip.Build.Tasks.RefreshProjectBuildNumberDate"
+    AssemblyFile="$(MSBuildThisFileDirectory)NanaZip.Project\NanaZip.Build.Tasks.dll" />
+  <UsingTask
+    TaskName="NanaZip.Build.Tasks.RefreshProjectResources"
+    AssemblyFile="$(MSBuildThisFileDirectory)NanaZip.Project\NanaZip.Build.Tasks.dll" />
+  <Target Name="RefreshVersion">
+    <Exec Command="git show -s --format=%25%25cs" ConsoleToMSBuild="true" IgnoreExitCode="true">
+      <Output TaskParameter="ExitCode" PropertyName="GitExitCode" />
+      <Output TaskParameter="ConsoleOutput" PropertyName="GitBuildNumberDate" />
+    </Exec>
+    <PropertyGroup>
+      <NanaZipBuildNumberDate Condition="'$(GitExitCode)' == '0' and '$(GitBuildNumberDate)' != ''">$(GitBuildNumberDate)</NanaZipBuildNumberDate>
+    </PropertyGroup>
+    <RefreshProjectBuildNumberDate
+      FilePath="$(MSBuildThisFileDirectory)NanaZip.Project\NanaZip.Project.Version.props"
+      BuildNumberDate="$(NanaZipBuildNumberDate)" />
+    <PropertyGroup>
+      <MileProjectVersion>$(NanaZipMajorVersion).$(NanaZipMinorVersion).$([System.DateTime]::Parse('$(NanaZipBuildNumberDate)').Subtract($([System.DateTime]::Parse('$(NanaZipProjectCreationDate)'))).TotalDays).0</MileProjectVersion>
+    </PropertyGroup>
+    <RefreshAppxManifestVersion
+      FilePath="$(MSBuildThisFileDirectory)NanaZipPackage\Package.appxmanifest"
+      Version="$(MileProjectVersion)" />
+    <RefreshAppxManifestResourceIdentifies
+      FilePath="$(MSBuildThisFileDirectory)NanaZipPackage\Package.appxmanifest" />
+    <RefreshProjectResources
+      RootPath="$(MSBuildThisFileDirectory)"
+      BuildPreviewRelease="$(NanaZipBuildPreviewRelease)" />
+  </Target>
+  <PropertyGroup>
+    <SolutionPath>$(MSBuildThisFileDirectory)NanaZip.slnx</SolutionPath>
+    <PackageProjectPath>$(MSBuildThisFileDirectory)NanaZipPackage\NanaZipPackage.wapproj</PackageProjectPath>
+    <ExtensionInstallerProjectPath>$(MSBuildThisFileDirectory)NanaZip.ExtensionPackage\NanaZip.ExtensionPackage.Installer.proj</ExtensionInstallerProjectPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <SolutionProjectReference Include="$(SolutionPath)">
+      <AdditionalProperties>Configuration=Debug;Platform=x64</AdditionalProperties>   
+    </SolutionProjectReference>
+    <SolutionProjectReference Include="$(SolutionPath)">
+      <AdditionalProperties>Configuration=Release;Platform=x64</AdditionalProperties>   
+    </SolutionProjectReference>
+    <SolutionProjectReference Include="$(SolutionPath)">
+      <AdditionalProperties>Configuration=Debug;Platform=ARM64</AdditionalProperties>   
+    </SolutionProjectReference>
+    <SolutionProjectReference Include="$(SolutionPath)">
+      <AdditionalProperties>Configuration=Release;Platform=ARM64</AdditionalProperties>   
+    </SolutionProjectReference>
+    <PackageProjectReference Include="$(PackageProjectPath)">
+      <AdditionalProperties>Configuration=Debug;Platform=x64</AdditionalProperties>
+    </PackageProjectReference>
+    <PackageProjectReference Include="$(PackageProjectPath)">
+      <AdditionalProperties>Configuration=Release;Platform=x64</AdditionalProperties>
+    </PackageProjectReference>
+    <ExtensionInstallerProjectReference Include="$(ExtensionInstallerProjectPath)">
+      <AdditionalProperties>Configuration=Release</AdditionalProperties>
+    </ExtensionInstallerProjectReference>
+  </ItemGroup>
+  <Target Name="Restore">
+    <MSBuild
+      Projects="@(SolutionProjectReference);@(PackageProjectReference);@(ExtensionInstallerProjectReference)"
+      Targets="Restore"
+      BuildInParallel="True"
+      StopOnFirstFailure="True"
+      Properties="PreferredToolArchitecture=x64" />
+  </Target>
+  <Target Name="Build">
+    <MSBuild
+      Projects="@(PackageProjectReference)"
+      Targets="Build"
+      BuildInParallel="True"
+      StopOnFirstFailure="True"
+      Properties="PreferredToolArchitecture=x64" />
+    <MSBuild
+      Projects="@(SolutionProjectReference)"
+      Targets="UI\Classic\NanaZip"
+      BuildInParallel="True"
+      StopOnFirstFailure="True"
+      Properties="PreferredToolArchitecture=x64" />
+    <MSBuild
+      Projects="@(ExtensionInstallerProjectReference)"
+      Targets="Build"
+      BuildInParallel="True"
+      StopOnFirstFailure="True" />
+  </Target>
+  <Target Name="Packaging">
+    <PropertyGroup>
+      <NanaZipPackagingArchitectures Condition="'$(NanaZipPackagingArchitectures)' == ''">arm64;x64</NanaZipPackagingArchitectures>
+      <InputBinariesPath>$(MSBuildThisFileDirectory)Output\Binaries\Release\</InputBinariesPath>
+      <OutputBinariesPath>$(MSBuildThisFileDirectory)Output\Binaries\Root\Binaries\</OutputBinariesPath>
+      <OutputSymbolsPath>$(MSBuildThisFileDirectory)Output\Binaries\Root\Symbols\</OutputSymbolsPath>
+      <OutputFileNamePrefix Condition="'$(NanaZipBuildPreviewRelease)' != 'true'">NanaZip_$(MileProjectVersion)</OutputFileNamePrefix>
+      <OutputFileNamePrefix Condition="'$(NanaZipBuildPreviewRelease)' == 'true'">NanaZipPreview_$(MileProjectVersion)</OutputFileNamePrefix>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <DocumentFile Include="License.md" Packages="Binaries;Symbols" />
+      <DocumentFile Include="ReadMe.md" Packages="Binaries" />
+      <DocumentFile Include="Documents\People.md" Packages="Binaries" />
+      <DocumentFile Include="Documents\Policies.md" Packages="Binaries" />
+      <DocumentFile Include="Documents\ReleaseNotes.md" Packages="Binaries" />
+      <DocumentFile Include="Documents\ReleaseNotesPreview.md" Packages="Binaries" />
+    </ItemGroup>
+    <ItemGroup>
+      <BinaryFile Include="K7Base.dll" Symbol="true" />
+      <BinaryFile Include="K7User.dll" Symbol="true" />
+      <BinaryFile Include="NanaZip.Codecs.dll" Symbol="true" />
+      <BinaryFile Include="NanaZip.ZS.Codecs.dll" Symbol="true" />
+      <BinaryFile Include="NanaZip.Core.dll" Symbol="true" />
+      <BinaryFile Include="NanaZip.Core.Console.sfx" Symbol="NanaZip.Core.Console.pdb" />
+      <BinaryFile Include="NanaZip.Core.Windows.sfx" Symbol="NanaZip.Core.Windows.pdb" />
+      <BinaryFile Include="NanaZip.Modern.dll" Symbol="true" />
+      <BinaryFile Include="NanaZip.Universal.Console.exe" Symbol="true" />
+      <BinaryFile Include="NanaZip.Universal.Windows.exe" Symbol="true" />
+      <BinaryFile Include="Mile.Xaml.Styles.SunValley.xbf" />
+      <BinaryFile Include="resources.pri" />
+      <SymbolFile Include="NanaZip.Modern.FileManager.pdb" />
+      <SymbolFile Include="NanaZip.ShellExtension.pdb" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(NanaZipBuildWithSanitizers)' == 'true'">
+      <BinaryFile Include="clang_rt.asan_dynamic-x86_64.dll" Symbol="true" Architectures="arm64;x64" />
+      <BinaryFile Include="clang_rt.asan_dynamic-aarch64.dll" Symbol="true" Architectures="arm64" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <OutputFile
+        Condition="$([System.String]::Copy(';%(DocumentFile.Packages);').Contains(';Binaries;'))"
+        Include="$(MSBuildThisFileDirectory)%(DocumentFile.Identity)">
+        <Destination>$(OutputBinariesPath)%(DocumentFile.Filename).txt</Destination>
+      </OutputFile>
+      <OutputFile
+        Condition="$([System.String]::Copy(';%(DocumentFile.Packages);').Contains(';Symbols;'))"
+        Include="$(MSBuildThisFileDirectory)%(DocumentFile.Identity)">
+        <Destination>$(OutputSymbolsPath)%(DocumentFile.Filename).txt</Destination>
+      </OutputFile>
+      <OutputPackageFile Include="@(BinaryFile)">
+        <DestinationRoot>$(OutputBinariesPath)</DestinationRoot>
+      </OutputPackageFile>
+      <OutputPackageFile Include="@(SymbolFile)">
+        <DestinationRoot>$(OutputSymbolsPath)</DestinationRoot>
+      </OutputPackageFile>
+      <OutputPackageFile
+        Condition="'%(BinaryFile.Symbol)' == 'true'"
+        Include="%(BinaryFile.RelativeDir)%(BinaryFile.Filename).pdb">
+        <Architectures>%(BinaryFile.Architectures)</Architectures>
+        <DestinationRoot>$(OutputSymbolsPath)</DestinationRoot>
+      </OutputPackageFile>
+      <OutputPackageFile
+        Condition="'%(BinaryFile.Symbol)' != '' and '%(BinaryFile.Symbol)' != 'true' and '%(BinaryFile.Symbol)' != 'false'"
+        Include="%(BinaryFile.Symbol)">
+        <Architectures>%(BinaryFile.Architectures)</Architectures>
+        <DestinationRoot>$(OutputSymbolsPath)</DestinationRoot>
+      </OutputPackageFile>
+      <OutputPackageFile>
+        <Architectures Condition="'%(OutputPackageFile.Architectures)' == ''">$(NanaZipPackagingArchitectures)</Architectures>
+      </OutputPackageFile>
+      <OutputArchitectureFile Include="%(OutputPackageFile.Architectures)">
+        <File>%(OutputPackageFile.Identity)</File>
+        <DestinationRoot>%(OutputPackageFile.DestinationRoot)</DestinationRoot>
+      </OutputArchitectureFile>
+      <OutputFile
+        Condition="$([System.String]::Copy(';$(NanaZipPackagingArchitectures);').Contains(';%(OutputArchitectureFile.Identity);'))"
+        Include="$(InputBinariesPath)NanaZipPackage\%(OutputArchitectureFile.Identity)\%(OutputArchitectureFile.File)">
+        <Destination>%(OutputArchitectureFile.DestinationRoot)%(OutputArchitectureFile.Identity)\%(OutputArchitectureFile.File)</Destination>
+      </OutputFile>
+    </ItemGroup>
+    <Copy SourceFiles="@(OutputFile)" DestinationFiles="@(OutputFile->'%(Destination)')" />
+
+    <ItemGroup>
+      <PackagingTool Include="$(InputBinariesPath)NanaZipPackage\x64\NanaZip.Universal.Console.exe" />
+      <PackagingTool Include="$(InputBinariesPath)NanaZipPackage\arm64\NanaZip.Universal.Console.exe" />
+      <PackagingTool Remove="@(PackagingTool)" Condition="!Exists('%(PackagingTool.Identity)')" />
+    </ItemGroup>
+    <Error Condition="'@(PackagingTool)' == ''" Text="Cannot find NanaZip.Universal.Console.exe for packaging." />
+    <PropertyGroup>
+      <PackagingToolPath>@(PackagingTool)</PackagingToolPath>
+      <PackagingToolPath>$([System.String]::Copy('$(PackagingToolPath)').Split(';').GetValue(0))</PackagingToolPath>
+    </PropertyGroup>
+    <Exec
+      Command="&quot;$(PackagingToolPath)&quot; a -r .\Output\$(OutputFileNamePrefix)_Binaries.zip .\Output\Binaries\Root\Binaries\*.*"
+      WorkingDirectory="$(MSBuildThisFileDirectory)" />
+    <Exec
+      Command="&quot;$(PackagingToolPath)&quot; a -r .\Output\$(OutputFileNamePrefix)_DebugSymbols.zip .\Output\Binaries\Root\Symbols\*.*"
+      WorkingDirectory="$(MSBuildThisFileDirectory)" />
+  </Target>
+  <Target Name="BuildTestingBinaries">
+    <!--
+      Use NanaZipPackage instead of UI\NanaZip_Universal_Console if you want to
+      test the GUI version of NanaZip. For UI\NanaZip_Universal_Console, this
+      will only build the console version of NanaZip, which you need to get
+      binaries from something like
+      .\Output\Binaries\Release\x64\NanaZip.Universal.Console.exe instead of
+      .\Output\Binaries\Release\NanaZipPackage\x64\NanaZip.Universal.Console.exe.
+    -->
+    <MSBuild
+      Projects="$(SolutionPath)"
+      Targets="Restore;UI\NanaZip_Universal_Console"
+      BuildInParallel="True"
+      StopOnFirstFailure="True"
+      Properties="PreferredToolArchitecture=x64;GenerateAppxPackageOnBuild=false;Configuration=$(Configuration);Platform=$(Platform)" />
+  </Target>
+</Project>
